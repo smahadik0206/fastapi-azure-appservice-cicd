@@ -32,25 +32,42 @@ jobs:
       - name: Run unit tests
         run: python -m pytest -v
 
+  
   deploy:
     name: Deploy to Azure App Service
     runs-on: ubuntu-latest
     needs: test
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+  
     environment:
-      name: production
+      name: fastapi_appservice
+  
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
+  
+      - name: Verify Azure secrets
+        shell: bash
+        env:
+          WEBAPP_NAME: ${{ secrets.AZURE_WEBAPP_NAME }}
+          PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        run: |
+          if [ -z "$WEBAPP_NAME" ]; then
+            echo "ERROR: AZURE_WEBAPP_NAME is missing"
+            exit 1
+          fi
+  
+          if [ -z "$PUBLISH_PROFILE" ]; then
+            echo "ERROR: AZURE_WEBAPP_PUBLISH_PROFILE is missing"
+            exit 1
+          fi
+  
+          echo "Azure deployment secrets are available."
+  
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: .
+  
