@@ -20,7 +20,10 @@ async def root():
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
-
+    
+@app.get("/hello")
+async def hello():
+    return {"status": "Welcome to FastAPI!! YASH"}
 
 @app.post("/reverse-number")
 async def reverse_number(payload: NumberRequest):
